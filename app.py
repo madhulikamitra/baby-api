@@ -1,9 +1,11 @@
 from flask import Flask, request, jsonify
 import sqlite3
-import os
 
+from flask_cors import CORS
 app = Flask(__name__)
+CORS(app)
 DB_PATH = "baby_weights.db"
+
 
 # ---- DB SETUP ----
 def init_db():
@@ -18,7 +20,9 @@ def init_db():
         """)
         conn.commit()
 
+
 init_db()
+
 
 # ---- ADD ENTRY ----
 @app.route("/add_weight", methods=["POST"])
@@ -37,6 +41,7 @@ def add_weight():
 
     return jsonify({"status": "success"})
 
+
 # ---- FETCH HISTORY ----
 @app.route("/weights", methods=["GET"])
 def get_weights():
@@ -45,6 +50,7 @@ def get_weights():
         c.execute("SELECT date, weight FROM weights ORDER BY date ASC")
         rows = c.fetchall()
     return jsonify([{"date": r[0], "weight": r[1]} for r in rows])
+
 
 if __name__ == "__main__":
     app.run(debug=True)
